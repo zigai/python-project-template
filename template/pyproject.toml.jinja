@@ -1,20 +1,13 @@
-{%- set SPDX_LICENSE_EXPRESSION_MAP = {
-    "GPL-3.0": "GPL-3.0-only",
-    "GPL-2.0": "GPL-2.0-only",
-    "AGPL-3.0": "AGPL-3.0-only",
-    "LGPL-3.0": "LGPL-3.0-only",
-    "LGPL-2.1": "LGPL-2.1-only"
-} -%}
 {%- set rattle_marker = (python_min_version.split('.') | map('int') | list) < [3, 11] -%}
 [project]
 name = "{{ package_name }}"
 version = "0.1.0"
-description = "{{ description }}"
+description = {{ toml_string(description) }}
 {%- if author_name or author_email %}
-authors = [{{ "{ " }}{%- if author_name -%}name = "{{ author_name }}"{%- endif -%}{%- if author_name and author_email -%}, {% endif -%}{%- if author_email -%}email = "{{ author_email }}"{%- endif -%}{{ " }" }}]
+authors = [{{ "{ " }}{%- if author_name -%}name = {{ toml_string(author_name) }}{%- endif -%}{%- if author_name and author_email -%}, {% endif -%}{%- if author_email -%}email = {{ toml_string(author_email) }}{%- endif -%}{{ " }" }}]
 {%- endif %}
 {%- if copyright_license != "None" %}
-license = "{{ SPDX_LICENSE_EXPRESSION_MAP.get(copyright_license, copyright_license) }}"
+license = "{{ spdx_license_expression(copyright_license) }}"
 license-files = ["LICENSE"]
 {%- endif %}
 readme = "README.md"
@@ -82,13 +75,20 @@ dev = ["pytest>=9.1.1", "coverage>=7.16.0", "ruff==0.16.10", "pyrefly>=1.2.0", "
 
 [tool.uv]
 default-groups = ["dev"]
+{%- set normalized_repository_url = repository_url.removesuffix(".git").rstrip("/") %}
+{%- if normalized_repository_url or setup_readthedocs %}
 [project.urls]
-Repository = "{{ repository_url }}"
-Issues = "{{ repository_url }}/issues"
-Homepage = "{{ repository_url }}"
-{% if setup_readthedocs %}
+{%- if normalized_repository_url %}
+Repository = {{ toml_string(normalized_repository_url) }}
+{%- if normalized_repository_url.startswith(("http://", "https://")) %}
+Issues = {{ toml_string(normalized_repository_url ~ "/issues") }}
+{%- endif %}
+Homepage = {{ toml_string(normalized_repository_url) }}
+{%- endif %}
+{%- if setup_readthedocs %}
 Documentation = "https://{{ repo_name }}.readthedocs.io"
-{% endif %}
+{%- endif %}
+{%- endif %}
 
 [build-system]
 requires = ["uv_build>=0.12.3,<0.13.0"]

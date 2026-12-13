@@ -28,8 +28,8 @@ py_sig_re = re.compile(
 python.py_sig_re = py_sig_re
 
 project = "{{ package_name }}"
-author = "{{ author_name }}"
-copyright = "{{ current_year }}, {{ author_name or 'contributors' }}"
+author = {{ toml_string(author_name) }}
+copyright = {{ toml_string(current_year ~ ", " ~ (author_name or "contributors")) }}
 release = package_version("{{ package_name }}")
 version = release
 
