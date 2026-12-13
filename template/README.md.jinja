@@ -13,9 +13,9 @@
 {%- if setup_readthedocs %}
 [![Documentation Status](https://readthedocs.org/projects/{{ repo_name }}/badge/?version=latest)](https://{{ repo_name }}.readthedocs.io/en/latest/?badge=latest)
 {%- endif %}
-[![PyPI version](https://badge.fury.io/py/{{ repo_name }}.svg)](https://badge.fury.io/py/{{ repo_name }})
+[![PyPI version](https://badge.fury.io/py/{{ package_name }}.svg)](https://badge.fury.io/py/{{ package_name }})
 ![Supported versions](https://img.shields.io/badge/python-{{ python_min_version }}+-blue.svg)
-[![Downloads](https://static.pepy.tech/badge/{{ repo_name }})](https://pepy.tech/project/{{ repo_name }})
+[![Downloads](https://static.pepy.tech/badge/{{ package_name }})](https://pepy.tech/project/{{ package_name }})
 {%- if copyright_license != "None" and is_github_repo %}
 [![License](https://img.shields.io/github/license/{{ repository_slug }}.svg)](LICENSE)
 {%- endif %}
@@ -39,7 +39,7 @@ Documentation is available on [Read the Docs](https://{{ repo_name }}.readthedoc
 ## CLI usage
 
 ```sh
-uv tool install {{ repo_name }}
+uv tool install {{ package_name }}
 {{ repo_name }} --help
 ```
 {%- endif %}
@@ -47,30 +47,28 @@ uv tool install {{ repo_name }}
 ## Installation
 
 ```sh
-pip install {{ repo_name }}
+pip install {{ package_name }}
 ```
 
 ```sh
-uv add {{ repo_name }}
+uv add {{ package_name }}
 ```
+{%- if repository_git_url %}
 
 ### From source
 
 ```sh
-uv add git+{{ normalized_repository_url }}.git
+uv add {{ repository_git_url }}
 ```
 
 ```sh
-pip install git+{{ normalized_repository_url }}.git
+pip install {{ repository_git_url }}
 ```
+{%- endif %}
 
 {%- if copyright_license != "None" %}
-{%- set license_url = "LICENSE" %}
-{%- if normalized_repository_url and not is_github_repo %}
-{%- set license_url = normalized_repository_url ~ "/LICENSE" %}
-{%- endif %}
 
 ## License
 
-[{{ copyright_license }}]({{ license_url }})
+[{{ copyright_license }}](LICENSE)
 {%- endif %}

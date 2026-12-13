@@ -23,7 +23,11 @@ contributing
 :caption: Links
 :maxdepth: 1
 
-PyPI <https://pypi.org/project/{{ repo_name }}/>
+PyPI <https://pypi.org/project/{{ package_name }}/>
+{%- if repository_url %}
 Repository <{{ repository_url }}>
-Issues <{{ repository_url }}/issues>
+{%- if repository_url.startswith(("http://", "https://")) %}
+Issues <{{ repository_url.rstrip("/") }}/issues>
+{%- endif %}
+{%- endif %}
 ```
