@@ -1,5 +1,12 @@
 name: Tests
-on: [push, pull_request]
+
+on:
+  push:
+    branches: [{{ default_branch }}]
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   tests:
