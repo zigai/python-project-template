@@ -1,5 +1,4 @@
 {%- set dev_python_version = '3.11' if (python_default_version.split('.') | map('int') | list) < [3, 11] else python_default_version -%}
-
 set positional-arguments
 set script-interpreter := ['uv', 'run', '--no-project', '--', 'python']
 
@@ -171,7 +170,7 @@ formatcheck:
     @uv run --python {{ dev_python_version }} --group dev ruff format --check .
     @git ls-files -co --exclude-standard -z | while IFS= read -r -d '' file; do if [[ -f $file ]]; then printf '%s\0' "$file"; fi; done | xargs -0 -r oxfmt --check --no-error-on-unmatched-pattern '!**/*.md'
     @git ls-files -co --exclude-standard -z | while IFS= read -r -d '' file; do if [[ -f $file ]]; then printf '%s\0' "$file"; fi; done | xargs -0 -r shfmt -f | xargs -r -d '\n' shfmt -d
-    @git ls-files -co --exclude-standard -- Justfile justfile "*.just" | while IFS= read -r file; do just --justfile "$file" --fmt --check; done
+    @git ls-files -co --exclude-standard -- Justfile justfile "*.just" | while IFS= read -r file; do just --justfile "$file" --fmt --check || exit $?; done
     @just markdown check
     @git ls-files -co --exclude-standard -z | while IFS= read -r -d '' file; do if [[ -f $file ]]; then printf '%s\0' "$file"; fi; done | xargs -0 -r editorconfig-checker -disable-indent-size -disable-indentation -disable-max-line-length -disable-charset -exclude '\.inv$'
 
@@ -224,6 +223,8 @@ remove +paths:
     printf '%s\n' "${rows[@]}" "total freed|$(size "$total")" | column -t -s '|' -R 2
 {%- endraw %}
 
+{%- if project_type == 'cli' %}
+
 {% raw -%}
 [positional-arguments]
 [private]
@@ -248,6 +249,7 @@ report-install +paths:
     if (( ${#warnings[@]} )); then printf '%s\n' "${warnings[@]}"; fi
     exit "$status"
 {%- endraw %}
+{%- endif %}
 
 {% raw -%}
 [positional-arguments]
@@ -279,5 +281,5 @@ run-checks +steps:
 {% raw -%}
 [private]
 markdown *args:
-    rumdl {{ args }} --disable MD001,MD013,MD014,MD024,MD025,MD026,MD031,MD032,MD033,MD034,MD036,MD040,MD041,MD058 --config 'MD060.enabled=true' --config 'MD060.style="aligned"' --config 'MD003.style="atx"' --config 'MD004.style="dash"' --config 'MD029.style="ordered"' --config 'MD046.style="fenced"' --config 'MD048.style="backtick"' --config 'MD049.style="asterisk"' --config 'MD050.style="asterisk"' --config 'MD055.style="leading_and_trailing"'
+    rumdl {{ args }} --no-cache --disable MD001,MD013,MD014,MD024,MD025,MD026,MD031,MD032,MD033,MD034,MD036,MD040,MD041,MD058 --config 'MD060.enabled=true' --config 'MD060.style="aligned"' --config 'MD003.style="atx"' --config 'MD004.style="dash"' --config 'MD029.style="ordered"' --config 'MD046.style="fenced"' --config 'MD048.style="backtick"' --config 'MD049.style="asterisk"' --config 'MD050.style="asterisk"' --config 'MD055.style="leading_and_trailing"'
 {% endraw -%}
