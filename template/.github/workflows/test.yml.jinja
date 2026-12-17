@@ -13,8 +13,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         python-version: [{% for version in (py_versions_range(python_min_version, python_max_version) if project_type == "library" or "publish" in github_actions else [python_default_version]) %}"{{ version }}"{{ ", " if not loop.last }}{% endfor %}]
+        include:
+          - os: macos-latest
+            python-version: "{{ python_max_version if project_type == "library" or "publish" in github_actions else python_default_version }}"
     runs-on: {% raw %}${{ matrix.os }}{% endraw %}
 
     steps:
